@@ -25,15 +25,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run frontend tests
-        run: npm test -- --watchAll=false
-        env:
-          CI: true
-
-      - name: Run server tests
-        run: npm run test:server
-
-      - name: Build production bundle
-        run: npm run build
+      - name: Checks (frontend tests, server tests, production build)
+        run: bash scripts/check.sh
         env:
           CI: true
