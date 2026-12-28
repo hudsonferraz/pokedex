@@ -28,3 +28,8 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Spec Kit working files stay local while a feature is in progress - never commit new specs.
+# (Specs committed before this rule stay tracked.)
+specs/
+.specify/

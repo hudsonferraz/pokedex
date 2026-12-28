@@ -1,0 +1,36 @@
+name: No committed specs
+
+# Workspace rule: Spec Kit working files (specs/, .specify/) stay local and are never committed.
+# Fails when a push or pull request adds a new file under either folder. Specs committed
+# before the rule stay tracked; edits to those and deletions are allowed.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  no-new-specs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fail on new spec files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ -z "${BASE//0/}" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            added=$(git show --diff-filter=A --name-only --format= HEAD)
+          else
+            added=$(git diff --diff-filter=A --name-only "$BASE" HEAD)
+          fi
+          bad=$(printf '%s\n' "$added" | grep -E '(^|/)(specs|\.specify)/' || true)
+          if [ -n "$bad" ]; then
+            printf '::error::New Spec Kit files were committed. Specs stay local - remove them from the commit (git rm --cached):\n%s\n' "$bad"
+            exit 1
+          fi
+          echo "No new spec files committed."
